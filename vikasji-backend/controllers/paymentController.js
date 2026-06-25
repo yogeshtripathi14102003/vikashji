@@ -127,3 +127,29 @@ export const updatePayment = async (req, res) => {
     });
   }
 };
+
+// ✅ GET SINGLE PAYMENT BY ID
+export const getPaymentById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const payment = await Payment.findById(id);
+
+    if (!payment) {
+      return res.status(404).json({
+        msg: "Payment record not found"
+      });
+    }
+
+    res.status(200).json(payment);
+
+  } catch (err) {
+    // Check if the error is due to an invalid MongoDB ObjectId
+    if (err.kind === 'ObjectId') {
+      return res.status(400).json({ msg: "Invalid Payment ID format" });
+    }
+    res.status(500).json({
+      msg: "Server Error",
+      error: err.message
+    });
+  }
+};
